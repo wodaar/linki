@@ -39,6 +39,8 @@ if SB_KEY.startswith("eyJ"):  # stary klucz JWT
     sb.headers["Authorization"] = f"Bearer {SB_KEY}"
 
 errors = []
+T0 = time.time()
+BUDGET_S = 150  # max czasu na szukanie linkow VOD w jednym uruchomieniu
 
 
 def now_iso():
@@ -120,8 +122,12 @@ def vod_source(uuid):
     """Link master jest wpisany w kod strony VOD (kick.com/<kanal>/videos/<uuid>)."""
     url = f"https://kick.com/{CHANNEL}/videos/{uuid}"
     for i in range(2):
+        if time.time() - T0 > BUDGET_S:
+            return None
         try:
-            r = kick.get(url, timeout=25, headers={"Accept": "text/html,application/xhtml+xml"})
+            t = time.time()
+            r = kick.get(url, timeout=30, headers={"Accept": "text/html,application/xhtml+xml"})
+            print(f"  strona VOD {uuid[:8]}: HTTP {r.status_code}, {time.time() - t:.1f} s")
             if r.status_code == 200:
                 html = r.text.replace("\\/", "/")
                 found = M3U8_RE.findall(html)
@@ -196,7 +202,7 @@ def main():
 
         known = (have.get(sid) or {}).get("vod_url")
         src = it.get("source") or None
-        if not known and not src and uuid and lookups < 25:
+        if not known and not src and uuid and lookups < 25 and time.time() - T0 < BUDGET_S:
             lookups += 1
             src = vod_source(uuid)
         if src and src != known:

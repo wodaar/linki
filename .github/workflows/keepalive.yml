@@ -1,0 +1,22 @@
+# GitHub wylacza zaplanowane workflowy po 60 dniach bez zmian w repo.
+# Ten workflow raz w miesiacu robi pusty commit, zeby monitor dzialal bez konca.
+name: Keepalive
+
+on:
+  schedule:
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "link369-bot"
+          git config user.email "link369-bot@users.noreply.github.com"
+          git commit --allow-empty -m "keepalive $(date -u +%Y-%m-%d)"
+          git push

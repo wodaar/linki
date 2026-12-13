@@ -15,6 +15,7 @@ Zmienne srodowiskowe:
   KICK_CHANNEL         domyslnie tsxnine
 """
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -112,12 +113,26 @@ def thumb_of(obj):
     return t if isinstance(t, str) else None
 
 
+M3U8_RE = re.compile(r'https://[^"\'\s<>\\]+?/media/hls/master\.m3u8')
+
+
 def vod_source(uuid):
-    for url in (f"https://kick.com/api/v1/video/{uuid}",
-                f"https://kick.com/api/v2/video/{uuid}"):
-        d = kick_get(url, tries=2)
-        if d and d.get("source"):
-            return d["source"]
+    """Link master jest wpisany w kod strony VOD (kick.com/<kanal>/videos/<uuid>)."""
+    url = f"https://kick.com/{CHANNEL}/videos/{uuid}"
+    for i in range(2):
+        try:
+            r = kick.get(url, timeout=25, headers={"Accept": "text/html,application/xhtml+xml"})
+            if r.status_code == 200:
+                html = r.text.replace("\\/", "/")
+                found = M3U8_RE.findall(html)
+                if found:
+                    return found[0]
+                print(f"Brak linku master w stronie VOD {uuid}")
+                return None
+            print(f"Kick HTTP {r.status_code}: {url}")
+        except Exception as e:
+            print(f"Kick blad: {url}: {e}")
+        time.sleep(3)
     return None
 
 
@@ -181,7 +196,7 @@ def main():
 
         known = (have.get(sid) or {}).get("vod_url")
         src = it.get("source") or None
-        if not known and not src and uuid and lookups < 8:
+        if not known and not src and uuid and lookups < 25:
             lookups += 1
             src = vod_source(uuid)
         if src and src != known:

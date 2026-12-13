@@ -135,11 +135,25 @@ def vod_source(uuid):
                     return found[0]
                 print(f"Brak linku master w stronie VOD {uuid}")
                 return None
-            print(f"Kick HTTP {r.status_code}: {url}")
+            if r.status_code == 404:
+                return None
         except Exception as e:
             print(f"Kick blad: {url}: {e}")
         time.sleep(3)
     return None
+
+
+def new_videos(channel_id):
+    """Nowe API Kicka (to samo co strona): id nagran uzywane w linkach /videos/<id>."""
+    if not channel_id:
+        return {}
+    d = kick_get(f"https://web.kick.com/api/v1/channels/{channel_id}/videos", tries=2)
+    out = {}
+    for v in (d or {}).get("data") or []:
+        key = kick_time(v.get("start_time"))
+        if key:
+            out[key] = v
+    return out
 
 
 def main():
@@ -176,6 +190,9 @@ def main():
         items = items.get("data") or []
     ids = [it.get("id") for it in items if it.get("id")]
     have = sb_existing(ids)
+    channel_id = (ch or {}).get("id") or next((it.get("channel_id") for it in items if it.get("channel_id")), None)
+    newer = new_videos(channel_id)
+    print(f"Streamow: {len(items)}, w nowym API: {len(newer)}")
     lookups = 0
 
     for it in items:
@@ -196,6 +213,12 @@ def main():
         }
         if it.get("duration"):
             row["duration_min"] = round(it["duration"] / 60000)
+        nv = newer.get(row["started_at"]) or {}
+        if nv.get("id"):
+            uuid = nv["id"]
+            thumb = (nv.get("thumbnail") or {}).get("src")
+            if thumb:
+                row["thumbnail"] = thumb
         if uuid:
             row["vod_uuid"] = uuid
             row["vod_page"] = f"https://kick.com/{CHANNEL}/videos/{uuid}"

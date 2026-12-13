@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link 369 · master z Kicka</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2353fc18'/><text x='32' y='43' font-family='Arial' font-weight='900' font-size='26' text-anchor='middle' fill='%230b0c0e'>369</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c0e; --panel: #131518; --panel2: #181b1f; --line: #23272d; --line2: #2e333a;
+    --text: #eceef1; --muted: #8b929c; --dim: #5c636d;
+    --green: #53fc18; --green-d: #1c3a10; --red: #ff3b4e; --red-d: #3a1218; --amber: #f5b83d; --amber-d: #3a2c10;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { color-scheme: dark; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 80px; }
+
+  /* top bar */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--green); color: #0b0c0e; display: grid; place-items: center; font-weight: 900; font-size: 15px; letter-spacing: -.5px; }
+  .brand b { display: block; font-size: 17px; letter-spacing: -.2px; }
+  .brand span { display: block; font-size: 12.5px; color: var(--muted); }
+  .health { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); padding: 7px 12px; border-radius: 99px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: none; }
+  .dot.ok { background: var(--green); box-shadow: 0 0 0 3px #53fc1822; }
+  .dot.warn { background: var(--amber); }
+  .dot.bad { background: var(--red); }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); display: grid; grid-template-columns: 1.15fr 1fr; min-height: 260px; }
+  .hero.live { border-color: #ff3b4e55; background: linear-gradient(135deg, #1a0e11 0%, var(--panel) 55%); }
+  .hero-body { padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 12px; letter-spacing: 1.2px; padding: 6px 12px; border-radius: 99px; text-transform: uppercase; }
+  .badge.live { background: var(--red); color: #fff; }
+  .badge.live i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pulse 1.4s infinite; }
+  .badge.off { background: var(--panel2); color: var(--muted); border: 1px solid var(--line2); }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.75); } }
+  .hero h1 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -.5px; font-weight: 800; overflow-wrap: anywhere; }
+  .hero .facts { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 14px; }
+  .hero .facts b { color: var(--text); font-weight: 600; }
+  .hero-media { position: relative; background: #0f1113; }
+  .hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--panel) 0%, transparent 35%); }
+  .hero.live .hero-media::after { background: linear-gradient(90deg, #170f12 0%, transparent 35%); }
+  .hero-media .ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 84px; font-weight: 900; color: #1b1e22; letter-spacing: -4px; }
+
+  /* link rows */
+  .link { display: flex; flex-direction: column; gap: 6px; }
+  .link label { font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .link label em { font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--dim); }
+  .field { display: flex; gap: 6px; }
+  .field code { flex: 1; min-width: 0; font: 12.5px var(--mono); color: #c9ced6; background: var(--bg); border: 1px solid var(--line2); border-radius: 9px; padding: 10px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; user-select: all; }
+  .btn { flex: none; border: 0; border-radius: 9px; padding: 0 16px; font: 700 13.5px Inter, sans-serif; cursor: pointer; background: var(--green); color: #0b0c0e; transition: transform .08s, filter .15s; display: inline-flex; align-items: center; gap: 7px; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--line2); font-weight: 600; }
+  .btn.done { background: #e9ece8; }
+  .btn svg { width: 15px; height: 15px; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.5px; }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+
+  /* calendar strip */
+  .section-title { display: flex; align-items: baseline; justify-content: space-between; margin: 34px 0 12px; }
+  .section-title h2 { margin: 0; font-size: 18px; letter-spacing: -.2px; }
+  .section-title span { font-size: 12.5px; color: var(--muted); }
+  .cal { display: grid; grid-template-columns: repeat(30, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .day { aspect-ratio: 1; border-radius: 5px; background: #1a1d21; position: relative; cursor: default; }
+  .day.on { background: var(--green); cursor: pointer; }
+  .day.on.short { background: #2f8a12; }
+  .day.today { outline: 2px solid #ffffff55; outline-offset: 1px; }
+  .day.live { background: var(--red); animation: pulse 1.6s infinite; }
+  .day:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #000; color: #fff; font-size: 11.5px; padding: 4px 8px; border-radius: 6px; z-index: 5; pointer-events: none; }
+  .cal-legend { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--dim); margin-top: 6px; padding: 0 2px; }
+
+  /* list */
+  .group { margin-top: 22px; scroll-margin-top: 16px; }
+  .group-h { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  .group-h b { color: var(--text); }
+  .group-h::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .card { display: grid; grid-template-columns: 200px 1fr; gap: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; transition: border-color .15s; }
+  .card:hover { border-color: var(--line2); }
+  .card.flash { animation: flash 1.6s; }
+  @keyframes flash { 0%,40% { border-color: var(--green); } 100% { border-color: var(--line); } }
+  .thumb { position: relative; border-radius: 10px; overflow: hidden; background: #0f1113; aspect-ratio: 16/9; align-self: start; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .ph { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 30px; color: #202328; }
+  .thumb .dur { position: absolute; right: 6px; bottom: 6px; background: #000c; font: 600 11.5px var(--mono); padding: 2px 6px; border-radius: 5px; }
+  .card-body { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .card h3 { margin: 0; font-size: 16px; line-height: 1.3; letter-spacing: -.2px; overflow-wrap: anywhere; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .chip { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+  .chip.ok { background: var(--green-d); color: var(--green); }
+  .chip.wait { background: var(--amber-d); color: var(--amber); }
+  .chip.live { background: var(--red-d); color: #ff7d8a; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; }
+  .tools a, .tools button { white-space: nowrap; }
+  .tools a, .tools button { color: var(--muted); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: none; }
+  .tools a:hover, .tools button:hover { color: var(--text); }
+  .pending { font-size: 13px; color: var(--amber); background: var(--amber-d); border-radius: 9px; padding: 10px 12px; }
+
+  .empty, .setup { text-align: center; color: var(--muted); padding: 50px 20px; background: var(--panel); border: 1px dashed var(--line2); border-radius: 14px; }
+  .setup { color: var(--amber); border-color: #f5b83d55; }
+  .more { display: block; margin: 18px auto 0; }
+
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 30px); opacity: 0; background: var(--green); color: #0b0c0e; font-weight: 700; padding: 11px 18px; border-radius: 99px; transition: .2s; pointer-events: none; z-index: 50; box-shadow: 0 10px 30px #0008; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { margin-top: 40px; text-align: center; color: var(--dim); font-size: 12px; }
+
+  .skeleton { background: linear-gradient(90deg, #15171a 0%, #1c1f23 50%, #15171a 100%); background-size: 200% 100%; animation: sk 1.3s infinite; border-radius: 18px; height: 260px; }
+  @keyframes sk { to { background-position: -200% 0; } }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-media { order: -1; aspect-ratio: 16/9; }
+    .hero-media::after { background: linear-gradient(0deg, var(--panel) 0%, transparent 45%) !important; }
+    .hero-body { padding: 20px; }
+    .hero h1 { font-size: 21px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .card { grid-template-columns: 1fr; }
+    .cal { grid-template-columns: repeat(15, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="https://kick.com/tsxnine" target="_blank" rel="noopener">
+      <div class="logo">369</div>
+      <div><b>Link 369</b><span>kick.com/tsxnine · linki master .m3u8</span></div>
+    </a>
+    <div class="health" id="health"><i class="dot"></i><span>Łączenie…</span></div>
+  </header>
+
+  <section id="hero"><div class="skeleton"></div></section>
+  <div class="stats" id="stats"></div>
+
+  <div class="section-title"><h2>Ostatnie 30 dni</h2><span id="calInfo"></span></div>
+  <div class="cal" id="cal"></div>
+  <div class="cal-legend"><span id="calFrom"></span><span>dziś</span></div>
+
+  <div class="section-title"><h2>Streamy i linki master</h2><span id="listInfo"></span></div>
+  <div id="list"></div>
+  <button class="btn ghost more" id="more" hidden>Pokaż starsze</button>
+
+  <footer>Monitor sprawdza kanał co ~5 minut, 24/7. Strona odświeża się sama.</footer>
+</div>
+<div class="toast" id="toast">Skopiowano link</div>
+
+<script>
+const SUPABASE_URL = "__SUPABASE_URL__";
+const SUPABASE_KEY = "__SUPABASE_KEY__";
+const CHANNEL = "tsxnine";
+const TZ = "Europe/Warsaw";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
+let streams = [], status = null, shown = 20, liveTimer = null;
+const copyStore = [];
+
+/* ---------- daty ---------- */
+const fmt = (d, o) => new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, ...o }).format(d);
+const dayKey = (d) => fmt(d, { year: "numeric", month: "2-digit", day: "2-digit" }).split(".").reverse().join("-");
+const hm = (d) => fmt(d, { hour: "2-digit", minute: "2-digit" });
+function dur(min) {
+  if (min == null) return "";
+  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  return h ? `${h} h ${String(m).padStart(2, "0")} min` : `${m} min`;
+}
+function ago(d) {
+  const s = Math.max(0, (Date.now() - d) / 1000);
+  if (s < 60) return "przed chwilą";
+  if (s < 3600) return `${Math.floor(s / 60)} min temu`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h temu`;
+  const days = Math.floor(s / 86400);
+  return days === 1 ? "wczoraj" : `${days} dni temu`;
+}
+function dayLabel(key) {
+  const today = dayKey(new Date()), yest = dayKey(new Date(Date.now() - 864e5));
+  const d = new Date(key + "T12:00:00");
+  const long = fmt(d, { weekday: "long", day: "numeric", month: "long" });
+  if (key === today) return `<b>Dzisiaj</b> · ${long}`;
+  if (key === yest) return `<b>Wczoraj</b> · ${long}`;
+  return `<b>${long.charAt(0).toUpperCase() + long.slice(1)}</b>`;
+}
+
+/* ---------- kopiowanie ---------- */
+function reg(text) { copyStore.push(text); return copyStore.length - 1; }
+async function copy(i, btn) {
+  const t = copyStore[i];
+  try { await navigator.clipboard.writeText(t); }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  const toast = $("toast"); toast.textContent = btn?.dataset.msg || "Skopiowano link"; toast.classList.add("show");
+  clearTimeout(copy.t); copy.t = setTimeout(() => toast.classList.remove("show"), 1500);
+  if (btn && btn.classList.contains("btn")) {
+    const old = btn.innerHTML; btn.classList.add("done"); btn.innerHTML = "✓ Skopiowano";
+    setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = old; }, 1400);
+  }
+}
+function linkRow(label, url, note) {
+  const i = reg(url);
+  return `<div class="link"><label>${label}${note ? ` <em>${note}</em>` : ""}</label>
+    <div class="field"><code title="${esc(url)}" onclick="copy(${i})">${esc(url)}</code>
+    <button class="btn" onclick="copy(${i}, this)">${ICON_COPY} Kopiuj</button></div></div>`;
+}
+
+/* ---------- Supabase ---------- */
+async function sb(path) {
+  const h = { apikey: SUPABASE_KEY };
+  if (SUPABASE_KEY.startsWith("eyJ")) h.Authorization = `Bearer ${SUPABASE_KEY}`;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: h, cache: "no-store" });
+  if (!r.ok) throw new Error(`Supabase ${r.status}: ${(await r.text()).slice(0, 160)}`);
+  return r.json();
+}
+
+async function load() {
+  if (SUPABASE_URL.startsWith("__") || SUPABASE_KEY.startsWith("__")) {
+    $("hero").innerHTML = `<div class="setup">Strona nie jest jeszcze połączona z Supabase.<br>Ustaw w Netlify zmienne <b>SUPABASE_URL</b> i <b>SUPABASE_PUBLISHABLE_KEY</b> i zrób ponowny deploy.</div>`;
+    setHealth("bad", "Brak konfiguracji"); return;
+  }
+  try {
+    const [st, rows] = await Promise.all([
+      sb(`channel_status?channel=eq.${CHANNEL}&select=*`),
+      sb(`streams?channel=eq.${CHANNEL}&select=*&order=started_at.desc.nullslast&limit=400`),
+    ]);
+    status = st[0] || null; streams = rows;
+    render();
+  } catch (e) {
+    setHealth("bad", "Błąd połączenia z bazą");
+    console.error(e);
+  }
+}
+
+function setHealth(kind, text) { $("health").innerHTML = `<i class="dot ${kind}"></i><span>${esc(text)}</span>`; }
+
+/* ---------- render ---------- */
+function render() {
+  copyStore.length = 0;
+  // zdrowie monitora
+  if (!status) setHealth("warn", "Monitor jeszcze nic nie zapisał");
+  else {
+    const c = new Date(status.checked_at), age = (Date.now() - c) / 60000;
+    if (status.last_error && (!status.last_ok_at || new Date(status.last_ok_at) < c)) setHealth("bad", `Problem z Kickiem · ${ago(c)}`);
+    else if (age > 20) setHealth("warn", `Monitor sprawdzał ${ago(c)}`);
+    else setHealth("ok", `Monitor działa · sprawdzono ${ago(c)}`);
+  }
+  renderHero(); renderStats(); renderCal(); renderList();
+}
+
+function renderHero() {
+  clearInterval(liveTimer);
+  const isLive = status?.is_live;
+  if (isLive) {
+    const s = streams.find(x => x.stream_id === status.stream_id) || {};
+    const start = status.started_at ? new Date(status.started_at) : null;
+    const img = status.thumbnail || s.thumbnail;
+    $("hero").innerHTML = `<div class="hero live">
+      <div class="hero-body">
+        <span class="badge live"><i></i>Na żywo</span>
+        <h1>${esc(status.title || "369 jest na live")}</h1>
+        <div class="facts">
+          ${status.viewers != null ? `<span><b>${status.viewers.toLocaleString("pl-PL")}</b> widzów</span>` : ""}
+          ${start ? `<span>start <b>${hm(start)}</b></span><span>trwa <b id="uptime">${dur((Date.now() - start) / 60000)}</b></span>` : ""}
+          ${status.category ? `<span>${esc(status.category)}</span>` : ""}
+        </div>
+        ${status.live_url ? linkRow("Link master · na żywo", status.live_url, "działa tylko w trakcie streama") : ""}
+        ${s.vod_url ? linkRow("Link master · nagranie VOD", s.vod_url, "całość od początku") :
+          `<div class="pending">Link master VOD pojawi się tutaj automatycznie, gdy Kick go wystawi (zwykle kilka minut po streamie).</div>`}
+      </div>
+      <div class="hero-media">${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ""}<div class="ph" style="${img ? "z-index:-1" : ""}">369</div></div>
+    </div>`;
+    if (start) liveTimer = setInterval(() => { const u = $("uptime"); if (u) u.textContent = dur((Date.now() - start) / 60000); }, 30000);
+    document.title = "🔴 LIVE · Link 369";
+  } else {
+    const last = streams[0];
+    const lastStart = last?.started_at ? new Date(last.started_at) : null;
+    const lastEnd = lastStart && last.duration_min ? new Date(+lastStart + last.duration_min * 60000) : null;
+    $("hero").innerHTML = `<div class="hero">
+      <div class="hero-body">
+        <span class="badge off">Offline</span>
+        <h1>369 nie streamuje</h1>
+        ${last ? `<div class="facts"><span>Ostatni stream: <b>${esc(last.title || "bez tytułu")}</b></span>
+          <span>${lastStart ? `${fmt(lastStart, { weekday: "short", day: "numeric", month: "short" })} · ${hm(lastStart)}${lastEnd ? "–" + hm(lastEnd) : ""}` : ""}</span>
+          ${lastEnd ? `<span>zakończony <b>${ago(lastEnd)}</b></span>` : ""}</div>
+          ${last.vod_url ? linkRow("Link master · ostatni VOD", last.vod_url, dur(last.duration_min)) :
+            `<div class="pending">Czekam na link master VOD ostatniego streama. Pojawi się tu automatycznie.</div>`}` :
+          `<div class="facts">Gdy 369 wejdzie na live, zobaczysz to tutaj w ciągu kilku minut.</div>`}
+      </div>
+      <div class="hero-media">${last?.thumbnail ? `<img src="${esc(last.thumbnail)}" alt="" style="filter:grayscale(.85) brightness(.6)" onerror="this.remove()">` : ""}<div class="ph" style="${last?.thumbnail ? "z-index:-1" : ""}">369</div></div>
+    </div>`;
+    document.title = "Link 369";
+  }
+}
+
+function renderStats() {
+  const monthKey = dayKey(new Date()).slice(0, 7);
+  const month = streams.filter(s => s.started_at && dayKey(new Date(s.started_at)).startsWith(monthKey));
+  const hours = month.reduce((a, s) => a + (s.duration_min || 0), 0) / 60;
+  const days = new Set(streams.filter(s => s.started_at).map(s => dayKey(new Date(s.started_at))));
+  let streak = 0; const d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  const vods = streams.filter(s => s.vod_url).length;
+  $("stats").innerHTML = [
+    [month.length, "streamów w tym miesiącu"],
+    [hours.toFixed(hours < 10 ? 1 : 0).replace(".", ","), "godzin na live w tym miesiącu"],
+    [streak, streak === 1 ? "dzień z rzędu" : "dni z rzędu ze streamem"],
+    [vods, "zapisanych linków master"],
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+
+function renderCal() {
+  const byDay = {};
+  streams.forEach(s => { if (s.started_at) (byDay[dayKey(new Date(s.started_at))] ||= []).push(s); });
+  let html = "", count = 0;
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5), k = dayKey(d), list = byDay[k];
+    const mins = (list || []).reduce((a, s) => a + (s.duration_min || 0), 0);
+    const live = list?.some(s => s.is_live) && status?.is_live;
+    if (list) count++;
+    const tip = `${fmt(d, { weekday: "short", day: "numeric", month: "short" })} · ${list ? (live ? "NA ŻYWO" : dur(mins) || "stream") : "brak streama"}`;
+    html += `<div class="day ${list ? "on" : ""} ${list && mins && mins < 60 ? "short" : ""} ${live ? "live" : ""} ${i === 0 ? "today" : ""}"
+      data-tip="${esc(tip)}" ${list ? `onclick="jump('${k}')"` : ""}></div>`;
+  }
+  $("cal").innerHTML = html;
+  $("calInfo").textContent = `${count} z 30 dni ze streamem`;
+  $("calFrom").textContent = fmt(new Date(Date.now() - 29 * 864e5), { day: "numeric", month: "short" });
+}
+
+function jump(k) {
+  const g = document.getElementById("d-" + k);
+  if (!g) { shown = streams.length; renderList(); return jump(k); }
+  g.scrollIntoView({ behavior: "smooth" });
+  g.querySelectorAll(".card").forEach(c => { c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); });
+}
+
+function card(s) {
+  const start = s.started_at ? new Date(s.started_at) : null;
+  const end = start && s.duration_min ? new Date(+start + s.duration_min * 60000) : null;
+  const live = s.is_live && status?.is_live && status.stream_id === s.stream_id;
+  const chip = live ? `<span class="chip live">● Na żywo</span>` : s.vod_url ? `<span class="chip ok">Link gotowy</span>` : `<span class="chip wait">Czeka na VOD</span>`;
+  const ytdlp = s.vod_url ? reg(`yt-dlp "${s.vod_url}" -o "369 ${start ? dayKey(start) : ""} ${String(s.title || "").replace(/[\\/:*?"<>|]/g, "")}.mp4"`) : null;
+  return `<article class="card">
+    <div class="thumb">${s.thumbnail ? `<img loading="lazy" src="${esc(s.thumbnail)}" alt="" onerror="this.remove()">` : ""}<div class="ph" style="${s.thumbnail ? "z-index:-1" : ""}">369</div>
+      ${s.duration_min ? `<span class="dur">${dur(s.duration_min)}</span>` : ""}</div>
+    <div class="card-body">
+      <div class="card-top"><div><h3>${esc(s.title || "Stream bez tytułu")}</h3>
+        <div class="meta">${start ? `<span>${hm(start)}${end ? " – " + hm(end) : live ? " – teraz" : ""}</span>` : ""}
+          ${s.duration_min ? `<span>${dur(s.duration_min)}</span>` : ""}${s.category ? `<span>${esc(s.category)}</span>` : ""}</div></div>
+        ${chip}</div>
+      ${s.vod_url ? linkRow("Link master VOD", s.vod_url) :
+        live && s.live_url ? linkRow("Link master · na żywo", s.live_url, "działa tylko w trakcie") :
+        `<div class="pending">Link master pojawi się automatycznie, gdy Kick udostępni nagranie.</div>`}
+      <div class="tools">
+        ${s.vod_page ? `<a href="${esc(s.vod_page)}" target="_blank" rel="noopener">Otwórz VOD na Kicku ↗</a>` : ""}
+        ${ytdlp != null ? `<button data-msg="Skopiowano komendę yt-dlp" onclick="copy(${ytdlp}, this)">Kopiuj komendę yt-dlp</button>` : ""}
+        ${s.live_url && !live ? `<button data-msg="Skopiowano link live (już nieaktywny)" onclick="copy(${reg(s.live_url)}, this)">Stary link live</button>` : ""}
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderList() {
+  if (!streams.length) {
+    $("list").innerHTML = `<div class="empty">Jeszcze nie ma zapisanych streamów. Pierwsze pojawią się po najbliższym sprawdzeniu.</div>`;
+    $("more").hidden = true; $("listInfo").textContent = ""; return;
+  }
+  const groups = [];
+  streams.slice(0, shown).forEach(s => {
+    const k = s.started_at ? dayKey(new Date(s.started_at)) : "brak-daty";
+    let g = groups[groups.length - 1];
+    if (!g || g.k !== k) groups.push(g = { k, items: [] });
+    g.items.push(s);
+  });
+  $("list").innerHTML = groups.map(g => `<section class="group" id="d-${g.k}">
+    <div class="group-h">${g.k === "brak-daty" ? "<b>Bez daty</b>" : dayLabel(g.k)}</div>
+    ${g.items.map(card).join("")}</section>`).join("");
+  $("more").hidden = shown >= streams.length;
+  $("listInfo").textContent = `${streams.length} streamów w bazie`;
+}
+
+$("more").onclick = () => { shown += 30; renderList(); };
+load();
+setInterval(load, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>

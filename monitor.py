@@ -22,7 +22,7 @@ from urllib.parse import quote
 
 from curl_cffi import requests
 
-DEFAULT_CHANNELS = "kick:tsxnine:369,kick:mamm0n:mamm0n"
+DEFAULT_CHANNELS = "kick:tsxnine:369,kick:mamm0n:mamm0n,twitch:eskyycs:eskyy,twitch:pafubiceps:pafu,twitch:abyzou:abyzou,twitch:xadrr:xad"
 CHANNELS = []
 for i, part in enumerate((os.environ.get("CHANNELS") or DEFAULT_CHANNELS).split(",")):
     bits = [b.strip() for b in part.strip().split(":")]

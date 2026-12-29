@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Link 369 · master z Kicka</title>
+<title>Linki master · Kick i Twitch</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2353fc18'/><text x='32' y='43' font-family='Arial' font-weight='900' font-size='26' text-anchor='middle' fill='%230b0c0e'>369</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +33,18 @@
   .dot.ok { background: var(--green); box-shadow: 0 0 0 3px #53fc1822; }
   .dot.warn { background: var(--amber); }
   .dot.bad { background: var(--red); }
+
+  /* tabs */
+  .tabs { display: flex; gap: 8px; margin: -6px 0 18px; overflow-x: auto; padding-bottom: 2px; }
+  .tab { flex: none; display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 600 14.5px Inter, sans-serif; cursor: pointer; text-decoration: none; transition: border-color .15s, color .15s; }
+  .tab:hover { color: var(--text); border-color: var(--line2); }
+  .tab.on { color: var(--text); border-color: var(--text); background: var(--panel2); }
+  .tab .pf { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 900 12px Inter, sans-serif; color: #0b0c0e; }
+  .tab .pf.kick { background: var(--green); }
+  .tab .pf.twitch { background: #9146ff; color: #fff; }
+  .tab .live { font-size: 10.5px; font-weight: 800; letter-spacing: .8px; color: #fff; background: var(--red); padding: 2px 7px; border-radius: 99px; }
+  .logo.twitch { background: #9146ff; color: #fff; }
+  .logo.long { font-size: 11px; letter-spacing: -.2px; }
 
   /* hero */
   .hero { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); display: grid; grid-template-columns: 1.15fr 1fr; min-height: 260px; }
@@ -137,12 +149,13 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="brand" href="https://kick.com/tsxnine" target="_blank" rel="noopener">
-      <div class="logo">369</div>
-      <div><b>Link 369</b><span>kick.com/tsxnine · linki master .m3u8</span></div>
+    <a class="brand" id="brandLink" href="https://kick.com/tsxnine" target="_blank" rel="noopener">
+      <div class="logo" id="logo">369</div>
+      <div><b id="brandName">Link 369</b><span id="brandSub">linki master .m3u8</span></div>
     </a>
     <div class="health" id="health"><i class="dot"></i><span>Łączenie…</span></div>
   </header>
+  <nav class="tabs" id="tabs"></nav>
 
   <section id="hero"><div class="skeleton"></div></section>
   <div class="stats" id="stats"></div>
@@ -162,7 +175,7 @@
 <script>
 const SUPABASE_URL = "__SUPABASE_URL__";
 const SUPABASE_KEY = "__SUPABASE_KEY__";
-const CHANNEL = "tsxnine";
+let CHANNEL = null, channels = [], chInfo = {};
 const TZ = "Europe/Warsaw";
 
 const $ = (id) => document.getElementById(id);
@@ -211,6 +224,12 @@ async function copy(i, btn) {
     setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = old; }, 1400);
   }
 }
+function expNote(s) {
+  if (!s || !s.vod_expires_at) return "";
+  const e = new Date(s.vod_expires_at);
+  return `ważny do ${fmt(e, { weekday: "short" })} ${hm(e)} · odświeża się sam`;
+}
+const pfName = () => isTwitch() ? "Twitchu" : "Kicku";
 function linkRow(label, url, note) {
   const i = reg(url);
   return `<div class="link"><label>${label}${note ? ` <em>${note}</em>` : ""}</label>
@@ -233,17 +252,33 @@ async function load() {
     setHealth("bad", "Brak konfiguracji"); return;
   }
   try {
-    const [st, rows] = await Promise.all([
-      sb(`channel_status?channel=eq.${CHANNEL}&select=*`),
-      sb(`streams?channel=eq.${CHANNEL}&select=*&order=started_at.desc.nullslast&limit=400`),
-    ]);
-    status = st[0] || null; streams = rows;
-    render();
+    channels = await sb(`channel_status?select=*&order=sort.asc`);
+    if (!channels.length) { setHealth("warn", "Monitor jeszcze nic nie zapisał"); return; }
+    const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    const pick = channels.find(c => c.channel === want || (c.label || "").toLowerCase() === want) || channels.find(c => c.channel === CHANNEL) || channels[0];
+    if (pick.channel !== CHANNEL) { CHANNEL = pick.channel; shown = 20; }
+    chInfo = pick;
+    const rows = await sb(`streams?channel=eq.${encodeURIComponent(CHANNEL)}&select=*&order=started_at.desc.nullslast&limit=400`);
+    status = pick; streams = rows;
+    renderTabs(); render();
   } catch (e) {
     setHealth("bad", "Błąd połączenia z bazą");
     console.error(e);
   }
 }
+
+const LBL = () => chInfo.label || chInfo.channel || "";
+const isTwitch = () => chInfo.platform === "twitch";
+const chUrl = (c) => c.platform === "twitch" ? `https://www.twitch.tv/${c.channel}` : `https://kick.com/${c.channel}`;
+function renderTabs() {
+  $("tabs").innerHTML = channels.map(c => `<a class="tab ${c.channel === CHANNEL ? "on" : ""}" href="#${encodeURIComponent(c.label || c.channel)}">
+    <span class="pf ${c.platform}">${c.platform === "twitch" ? "T" : "K"}</span>${esc(c.label || c.channel)}${c.is_live ? `<span class="live">LIVE</span>` : ""}</a>`).join("");
+  const lg = $("logo"); lg.textContent = LBL().length <= 3 ? LBL() : LBL()[0].toUpperCase(); lg.className = "logo" + (isTwitch() ? " twitch" : "");
+  $("brandName").textContent = `Linki · ${LBL()}`;
+  $("brandSub").textContent = `${chUrl(chInfo).replace("https://", "").replace("www.", "")} · linki master .m3u8`;
+  $("brandLink").href = chUrl(chInfo);
+}
+window.addEventListener("hashchange", () => { load(); window.scrollTo({ top: 0 }); });
 
 function setHealth(kind, text) { $("health").innerHTML = `<i class="dot ${kind}"></i><span>${esc(text)}</span>`; }
 
@@ -254,7 +289,7 @@ function render() {
   if (!status) setHealth("warn", "Monitor jeszcze nic nie zapisał");
   else {
     const c = new Date(status.checked_at), age = (Date.now() - c) / 60000;
-    if (status.last_error && (!status.last_ok_at || new Date(status.last_ok_at) < c)) setHealth("bad", `Problem z Kickiem · ${ago(c)}`);
+    if (status.last_error && (!status.last_ok_at || new Date(status.last_ok_at) < c)) setHealth("bad", `Problem z ${isTwitch() ? "Twitchem" : "Kickiem"} · ${ago(c)}`);
     else if (age > 20) setHealth("warn", `Monitor sprawdzał ${ago(c)}`);
     else setHealth("ok", `Monitor działa · sprawdzono ${ago(c)}`);
   }
@@ -271,20 +306,20 @@ function renderHero() {
     $("hero").innerHTML = `<div class="hero live">
       <div class="hero-body">
         <span class="badge live"><i></i>Na żywo</span>
-        <h1>${esc(status.title || "369 jest na live")}</h1>
+        <h1>${esc(status.title || `${LBL()} jest na live`)}</h1>
         <div class="facts">
           ${status.viewers != null ? `<span><b>${status.viewers.toLocaleString("pl-PL")}</b> widzów</span>` : ""}
           ${start ? `<span>start <b>${hm(start)}</b></span><span>trwa <b id="uptime">${dur((Date.now() - start) / 60000)}</b></span>` : ""}
           ${status.category ? `<span>${esc(status.category)}</span>` : ""}
         </div>
         ${status.live_url ? linkRow("Link master · na żywo", status.live_url, "działa tylko w trakcie streama") : ""}
-        ${s.vod_url ? linkRow("Link master · nagranie VOD", s.vod_url, "całość od początku") :
-          `<div class="pending">Link master VOD pojawi się tutaj automatycznie, gdy Kick go wystawi (zwykle kilka minut po streamie).</div>`}
+        ${s.vod_url ? linkRow("Link master · nagranie VOD", s.vod_url, expNote(s) || "całość od początku") :
+          `<div class="pending">Link master VOD pojawi się tutaj automatycznie, gdy ${isTwitch() ? "Twitch" : "Kick"} go wystawi (zwykle kilka minut po streamie).</div>`}
       </div>
-      <div class="hero-media">${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ""}<div class="ph" style="${img ? "z-index:-1" : ""}">369</div></div>
+      <div class="hero-media">${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ""}<div class="ph" style="${img ? "z-index:-1" : ""}">${esc(LBL().slice(0,6))}</div></div>
     </div>`;
     if (start) liveTimer = setInterval(() => { const u = $("uptime"); if (u) u.textContent = dur((Date.now() - start) / 60000); }, 30000);
-    document.title = "🔴 LIVE · Link 369";
+    document.title = `🔴 LIVE · ${LBL()} · Linki master`;
   } else {
     const last = streams[0];
     const lastStart = last?.started_at ? new Date(last.started_at) : null;
@@ -292,17 +327,17 @@ function renderHero() {
     $("hero").innerHTML = `<div class="hero">
       <div class="hero-body">
         <span class="badge off">Offline</span>
-        <h1>369 nie streamuje</h1>
+        <h1>${esc(LBL())} nie streamuje</h1>
         ${last ? `<div class="facts"><span>Ostatni stream: <b>${esc(last.title || "bez tytułu")}</b></span>
           <span>${lastStart ? `${fmt(lastStart, { weekday: "short", day: "numeric", month: "short" })} · ${hm(lastStart)}${lastEnd ? "–" + hm(lastEnd) : ""}` : ""}</span>
           ${lastEnd ? `<span>zakończony <b>${ago(lastEnd)}</b></span>` : ""}</div>
-          ${last.vod_url ? linkRow("Link master · ostatni VOD", last.vod_url, dur(last.duration_min)) :
+          ${last.vod_url ? linkRow("Link master · ostatni VOD", last.vod_url, expNote(last) || dur(last.duration_min)) :
             `<div class="pending">Czekam na link master VOD ostatniego streama. Pojawi się tu automatycznie.</div>`}` :
-          `<div class="facts">Gdy 369 wejdzie na live, zobaczysz to tutaj w ciągu kilku minut.</div>`}
+          `<div class="facts">Gdy ${esc(LBL())} wejdzie na live, zobaczysz to tutaj w ciągu kilku minut.</div>`}
       </div>
-      <div class="hero-media">${last?.thumbnail ? `<img src="${esc(last.thumbnail)}" alt="" style="filter:grayscale(.85) brightness(.6)" onerror="this.remove()">` : ""}<div class="ph" style="${last?.thumbnail ? "z-index:-1" : ""}">369</div></div>
+      <div class="hero-media">${last?.thumbnail ? `<img src="${esc(last.thumbnail)}" alt="" style="filter:grayscale(.85) brightness(.6)" onerror="this.remove()">` : ""}<div class="ph" style="${last?.thumbnail ? "z-index:-1" : ""}">${esc(LBL().slice(0,6))}</div></div>
     </div>`;
-    document.title = "Link 369";
+    document.title = `${LBL()} · Linki master`;
   }
 }
 
@@ -353,20 +388,20 @@ function card(s) {
   const end = start && s.duration_min ? new Date(+start + s.duration_min * 60000) : null;
   const live = s.is_live && status?.is_live && status.stream_id === s.stream_id;
   const chip = live ? `<span class="chip live">● Na żywo</span>` : s.vod_url ? `<span class="chip ok">Link gotowy</span>` : `<span class="chip wait">Czeka na VOD</span>`;
-  const ytdlp = s.vod_url ? reg(`yt-dlp "${s.vod_url}" -o "369 ${start ? dayKey(start) : ""} ${String(s.title || "").replace(/[\\/:*?"<>|]/g, "")}.mp4"`) : null;
+  const ytdlp = s.vod_url ? reg(`yt-dlp "${s.vod_url}" -o "${LBL()} ${start ? dayKey(start) : ""} ${String(s.title || "").replace(/[\\/:*?"<>|]/g, "")}.mp4"`) : null;
   return `<article class="card">
-    <div class="thumb">${s.thumbnail ? `<img loading="lazy" src="${esc(s.thumbnail)}" alt="" onerror="this.remove()">` : ""}<div class="ph" style="${s.thumbnail ? "z-index:-1" : ""}">369</div>
+    <div class="thumb">${s.thumbnail ? `<img loading="lazy" src="${esc(s.thumbnail)}" alt="" onerror="this.remove()">` : ""}<div class="ph" style="${s.thumbnail ? "z-index:-1" : ""}">${esc(LBL().slice(0,6))}</div>
       ${s.duration_min ? `<span class="dur">${dur(s.duration_min)}</span>` : ""}</div>
     <div class="card-body">
       <div class="card-top"><div><h3>${esc(s.title || "Stream bez tytułu")}</h3>
         <div class="meta">${start ? `<span>${hm(start)}${end ? " – " + hm(end) : live ? " – teraz" : ""}</span>` : ""}
           ${s.duration_min ? `<span>${dur(s.duration_min)}</span>` : ""}${s.category ? `<span>${esc(s.category)}</span>` : ""}</div></div>
         ${chip}</div>
-      ${s.vod_url ? linkRow("Link master VOD", s.vod_url) :
+      ${s.vod_url ? linkRow(s.is_live ? "Link master VOD · nagrywa się" : "Link master VOD", s.vod_url, expNote(s)) :
         live && s.live_url ? linkRow("Link master · na żywo", s.live_url, "działa tylko w trakcie") :
-        `<div class="pending">Link master pojawi się automatycznie, gdy Kick udostępni nagranie.</div>`}
+        `<div class="pending">Link master pojawi się automatycznie, gdy ${isTwitch() ? "Twitch" : "Kick"} udostępni nagranie.</div>`}
       <div class="tools">
-        ${s.vod_page ? `<a href="${esc(s.vod_page)}" target="_blank" rel="noopener">Otwórz VOD na Kicku ↗</a>` : ""}
+        ${s.vod_page ? `<a href="${esc(s.vod_page)}" target="_blank" rel="noopener">Otwórz VOD na ${pfName()} ↗</a>` : ""}
         ${ytdlp != null ? `<button data-msg="Skopiowano komendę yt-dlp" onclick="copy(${ytdlp}, this)">Kopiuj komendę yt-dlp</button>` : ""}
         ${s.live_url && !live ? `<button data-msg="Skopiowano link live (już nieaktywny)" onclick="copy(${reg(s.live_url)}, this)">Stary link live</button>` : ""}
       </div>
